@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — {{ user.name }} | Arambh{% endblock %}
+
+{% block extra_style %}
+<style>
+  .goal-card  { border: 2px solid transparent; transition: border-color .2s; }
+  .goal-card:hover { border-color: #6C63FF33; }
+  .risk-low    { border-left: 4px solid #10B981; }
+  .risk-medium { border-left: 4px solid #F59E0B; }
+  .risk-high   { border-left: 4px solid #EF4444; animation: pulse 2s infinite; }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+    50%      { box-shadow: 0 0 0 4px rgba(239,68,68,.15); }
+  }
+  .message-box {
+    background: #EEF0FF;
+    border-radius: 10px;
+    padding: 1rem 1.2rem;
+    font-size: .88rem;
+    line-height: 1.7;
+    white-space: pre-line;
+    color: #3730A3;
+    margin: .75rem 0;
+  }
+  .heatmap img { width: 100%; border-radius: 8px; margin: .5rem 0; }
+  details summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: #6C63FF; }
+  details[open] summary { margin-bottom: .5rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Header -->
+<div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-bottom:1.5rem;">
+  <div>
+    <h1>Hello, {{ user.name }} 👋</h1>
+    <p style="color:#6B7280; font-size:.9rem;">{{ user.email }}
+      {% if user.phone %} &nbsp;·&nbsp; {{ user.phone }}{% endif %}
+    </p>
+  </div>
+  <div style="display:flex; gap:.75rem; flex-wrap:wrap;">
+    <form method="POST" action="/train" style="margin:0;">
+      <button type="submit" class="btn btn-warning btn-sm">⚙️ Retrain ML model</button>
+    </form>
+    <a href="/" class="btn btn-sm" style="background:#E5E7EB; color:#374151;">🏠 Home</a>
+  </div>
+</div>
+
+<!-- Overall stats -->
+{% if goal_data %}
+<div class="grid-3" style="margin-bottom:1.5rem;">
+  <div class="stat-card">
+    <div class="value">{{ goal_data | length }}</div>
+    <div class="label">Active goals</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ goal_data | map(attribute='summary.streak') | max }}</div>
+    <div class="label">Best current streak 🔥</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">
+      {{ ((goal_data | map(attribute='summary.rate') | list | sum) / goal_data | length) | round(1) }}%
+    </div>
+    <div class="label">Avg 30-day completion</div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Add goal form -->
+<div class="card">
+  <h2>➕ Add a new goal</h2>
+  <form method="POST" action="/add_goal/{{ user.id }}">
+    <div class="grid-2" style="gap:.75rem;">
+      <div>
+        <label>Goal title</label>
+        <input type="text" name="title" placeholder="e.g. Morning gym session" required>
+      </div>
+      <div>
+        <label>Category</label>
+        <select name="category" required>
+          {% for cat in categories %}
+          <option value="{{ cat }}">{{ cat | capitalize }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>Daily reminder time</label>
+        <input type="time" name="reminder_time" value="08:00" required>
+      </div>
+      <div style="display:flex; align-items:flex-end;">
+        <button type="submit" class="btn btn-primary" style="width:100%;">🎯 Add goal</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<!-- Goal cards -->
+{% if not goal_data %}
+<div class="card" style="text-align:center; padding:3rem; color:#6B7280;">
+  <div style="font-size:3rem; margin-bottom:.75rem;">🌱</div>
+  <h2>No goals yet</h2>
+  <p>Add your first goal above and begin your journey!</p>
+</div>
+{% endif %}
+
+{% for item in goal_data %}
+{% set g = item.goal %}
+{% set s = item.summary %}
+{% set risk_cls = "risk-" + s.risk.risk_level %}
+
+<div class="card goal-card {{ risk_cls }}">
+  <!-- Goal header -->
+  <div style="display:flex; align-items:flex-start; justify-content:space-between; flex-wrap:wrap; gap:.5rem;">
+    <div>
+      <h2 style="margin-bottom:.2rem;">{{ g.title }}</h2>
+      <span style="font-size:.8rem; background:#EEF0FF; color:#6C63FF; padding:.2rem .65rem; border-radius:999px; font-weight:600;">
+        {{ g.category | capitalize }}
+      </span>
+      &nbsp;
+      <span class="badge badge-{{ s.risk.risk_level }}">
+        {{ s.risk.risk_level }} risk
+      </span>
+      &nbsp;
+      <span style="font-size:.8rem; color:#6B7280;">⏰ {{ g.reminder_time }} daily</span>
+    </div>
+    <form method="POST" action="/remove_goal/{{ g.id }}/{{ user.id }}" style="margin:0;">
+      <button type="submit" class="btn btn-danger btn-sm"
+        onclick="return confirm('Remove this goal?')">🗑 Remove</button>
+    </form>
+  </div>
+
+  <!-- Stats row -->
+  <div class="grid-3" style="margin: 1rem 0;">
+    <div class="stat-card">
+      <div class="value">{{ s.streak }}</div>
+      <div class="label">Day streak 🔥</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">{{ s.rate }}%</div>
+      <div class="label">30-day completion</div>
+    </div>
+    <div class="stat-card">
+      <div class="value">{{ s.total_logs }}</div>
+      <div class="label">Total sessions</div>
+    </div>
+  </div>
+
+  <!-- ML risk score bar -->
+  <div style="margin:.5rem 0 1rem;">
+    <div style="display:flex; justify-content:space-between; font-size:.8rem; color:#6B7280; margin-bottom:.3rem;">
+      <span>Skip risk score</span>
+      <span>{{ (s.risk.risk_score * 100) | round(0) | int }}%</span>
+    </div>
+    <div style="background:#F3F4F6; border-radius:999px; height:8px; overflow:hidden;">
+      <div style="
+        width: {{ (s.risk.risk_score * 100) | round(0) | int }}%;
+        height:100%;
+        border-radius:999px;
+        background: {% if s.risk.risk_level == 'low' %}#10B981{% elif s.risk.risk_level == 'medium' %}#F59E0B{% else %}#EF4444{% endif %};
+        transition: width .5s;
+      "></div>
+    </div>
+  </div>
+
+  <!-- Motivational message -->
+  <div class="message-box">{{ s.message }}</div>
+
+  <!-- Log today -->
+  <div style="display:flex; gap:.75rem; flex-wrap:wrap; margin: .75rem 0;">
+    <form method="POST" action="/log/{{ g.id }}/{{ user.id }}" style="margin:0;">
+      <input type="hidden" name="completed" value="1">
+      <button type="submit" class="btn btn-success">✅ Done today!</button>
+    </form>
+    <form method="POST" action="/log/{{ g.id }}/{{ user.id }}" style="margin:0;">
+      <input type="hidden" name="completed" value="0">
+      <button type="submit" class="btn btn-warning">❌ Skipped today</button>
+    </form>
+  </div>
+
+  <!-- Heatmap -->
+  <details>
+    <summary>📊 View streak heatmap</summary>
+    <div class="heatmap">
+      <img src="data:image/png;base64,{{ item.heatmap }}" alt="Streak heatmap"/>
+    </div>
+  </details>
+
+  <!-- Smart timing -->
+  {% if item.pattern %}
+  <details style="margin-top:.5rem;">
+    <summary>🧠 Smart reminder analysis</summary>
+    <div style="background:#F9FAFB; border-radius:8px; padding:.85rem; margin-top:.5rem; font-size:.88rem; line-height:1.8;">
+      <strong>Your pattern:</strong> {{ item.pattern.get('pattern', '—') }}<br>
+      <strong>Best reminder time:</strong> {{ item.pattern.get('best_reminder_time', g.reminder_time) }}<br>
+      <strong>Data points used:</strong> {{ item.pattern.get('data_points', 0) }} sessions
+    </div>
+  </details>
+  {% endif %}
+
+</div>
+{% endfor %}
+
+{% endblock %}
+
+

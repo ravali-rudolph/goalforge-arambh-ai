@@ -1,0 +1,311 @@
+
+        ```html
+{% extends "base.html" %}
+{% block title %}Arambh — Begin to Become{% endblock %}
+
+{% block content %}
+
+<div style="text-align:center; padding: 4rem 0 2rem;">
+
+    <!-- LOGO -->
+
+    <img
+        src="{{ url_for('static', filename='target.png') }}"
+        alt="Target Logo"
+        style="
+            width:130px;
+            height:130px;
+            object-fit:contain;
+            margin-bottom:1rem;
+        ">
+
+    <!-- TITLE -->
+
+    <h1 style="
+        font-size:4rem;
+        color:#22c55e;
+        margin-bottom:.5rem;
+        font-weight:700;
+        letter-spacing:-1px;
+    ">
+        Arambh
+    </h1>
+
+    <!-- SUBTITLE -->
+
+    <p style="
+        font-size:1.2rem;
+        color:#6B7280;
+        margin-bottom:2.5rem;
+    ">
+        <em>Begin to Become</em> — your intelligent goal-consistency companion
+    </p>
+
+    <!-- BUTTONS -->
+
+    <div style="
+        display:flex;
+        gap:1rem;
+        justify-content:center;
+        flex-wrap:wrap;
+        margin-bottom:3rem;
+    ">
+
+        <a class="btn btn-success" href="/register">
+            ✨ Get Started
+        </a>
+
+        {% if users %}
+
+        <a class="btn btn-dark" href="#existing">
+            🔑 Sign In
+        </a>
+
+        {% endif %}
+
+    </div>
+
+    <!-- FEATURES -->
+
+    <div class="grid-3" style="text-align:left; margin-bottom:3rem;">
+
+        <!-- CARD -->
+
+        <div class="card">
+
+            <div style="
+                width:60px;
+                height:60px;
+                border-radius:16px;
+                background:#dcfce7;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:1.8rem;
+                margin-bottom:1rem;
+            ">
+                🤖
+            </div>
+
+            <h3 style="margin-bottom:.6rem;">
+                ML Consistency Predictor
+            </h3>
+
+            <p style="
+                font-size:.92rem;
+                color:#6B7280;
+                line-height:1.8;
+            ">
+                Random Forest model predicts if you might skip tomorrow and sends stronger reminders before you break your streak.
+            </p>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="card">
+
+            <div style="
+                width:60px;
+                height:60px;
+                border-radius:16px;
+                background:#dcfce7;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:1.8rem;
+                margin-bottom:1rem;
+            ">
+                ⏰
+            </div>
+
+            <h3 style="margin-bottom:.6rem;">
+                Smart Reminder Timing
+            </h3>
+
+            <p style="
+                font-size:.92rem;
+                color:#6B7280;
+                line-height:1.8;
+            ">
+                K-Means clustering learns your most productive hours and reminds you exactly when you perform best.
+            </p>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="card">
+
+            <div style="
+                width:60px;
+                height:60px;
+                border-radius:16px;
+                background:#dcfce7;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:1.8rem;
+                margin-bottom:1rem;
+            ">
+                💬
+            </div>
+
+            <h3 style="margin-bottom:.6rem;">
+                Personalised Motivation
+            </h3>
+
+            <p style="
+                font-size:.92rem;
+                color:#6B7280;
+                line-height:1.8;
+            ">
+                Motivation adapts to your streak, performance, and goal category instead of generic notifications.
+            </p>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="card">
+
+            <div style="
+                width:60px;
+                height:60px;
+                border-radius:16px;
+                background:#dcfce7;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:1.8rem;
+                margin-bottom:1rem;
+            ">
+                🔥
+            </div>
+
+            <h3 style="margin-bottom:.6rem;">
+                Streak Heatmaps
+            </h3>
+
+            <p style="
+                font-size:.92rem;
+                color:#6B7280;
+                line-height:1.8;
+            ">
+                GitHub-style contribution heatmaps visualize your daily progress and long-term consistency.
+            </p>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="card">
+
+            <div style="
+                width:60px;
+                height:60px;
+                border-radius:16px;
+                background:#dcfce7;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:1.8rem;
+                margin-bottom:1rem;
+            ">
+                📱
+            </div>
+
+            <h3 style="margin-bottom:.6rem;">
+                Multi-Channel Alerts
+            </h3>
+
+            <p style="
+                font-size:.92rem;
+                color:#6B7280;
+                line-height:1.8;
+            ">
+                Receive reminders through desktop alerts, email notifications, and SMS support.
+            </p>
+
+        </div>
+
+        <!-- CARD -->
+
+        <div class="card">
+
+            <div style="
+                width:60px;
+                height:60px;
+                border-radius:16px;
+                background:#dcfce7;
+                display:flex;
+                align-items:center;
+                justify-content:center;
+                font-size:1.8rem;
+                margin-bottom:1rem;
+            ">
+                🎯
+            </div>
+
+            <h3 style="margin-bottom:.6rem;">
+                Any Goal You Want
+            </h3>
+
+            <p style="
+                font-size:.92rem;
+                color:#6B7280;
+                line-height:1.8;
+            ">
+                Gym, coding, meditation, dance, reading, singing — track any habit with intelligent assistance.
+            </p>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- EXISTING USERS -->
+
+{% if users %}
+
+<div class="card" id="existing">
+
+    <h2 style="margin-bottom:1rem;">
+        Welcome back 👋
+    </h2>
+
+    <p style="
+        color:#6B7280;
+        margin-bottom:1.5rem;
+    ">
+        Continue your consistency journey.
+    </p>
+
+    <div class="grid-2">
+
+        {% for u in users %}
+
+        <a
+            href="/dashboard/{{ u['id'] }}"
+            class="btn btn-dark"
+            style="
+                text-align:center;
+                padding:1rem;
+                text-decoration:none;
+            ">
+
+            {{ u['name'] }} →
+
+        </a>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+{% endif %}
+
+{% endblock %}
+```
